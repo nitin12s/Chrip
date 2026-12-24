@@ -3,14 +3,15 @@ import json
 import os
 import secrets
 import smtplib
+import ssl
 import time
 import base64
 import binascii
 import re
 import sqlite3
-import logging
 from collections import defaultdict
 from email.message import EmailMessage
+from email.utils import formataddr
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -35,8 +36,12 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
-GMAIL_USER = os.getenv("GMAIL_USER", "")
-GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "")
+SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp-relay.brevo.com").strip()
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_LOGIN = os.getenv("SMTP_LOGIN", "").strip()
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").strip()
+SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", "").strip()
+SMTP_FROM_NAME = os.getenv("SMTP_FROM_NAME", "Chrip").strip() or "Chrip"
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 JWT_ALGO = "HS256"
 if not JWT_SECRET or JWT_SECRET in {
@@ -239,54 +244,48 @@ def require_room(payload: dict, room: str) -> None:
 
 
 def send_email_otp(to_email: str, otp: str) -> None:
-    configured_user = GMAIL_USER.strip()
-    configured_password = GMAIL_APP_PASSWORD.replace(" ", "").strip()
-    placeholder_values = {
-        "",
-        "your_email@gmail.com",
-        "your_16_char_app_password",
-        "set_the_gmail_app_password_here",
+    """Send an OTP through Brevo SMTP using STARTTLS."""
+    required = {
+        "SMTP_SERVER": SMTP_SERVER,
+        "SMTP_LOGIN": SMTP_LOGIN,
+        "SMTP_PASSWORD": SMTP_PASSWORD,
+        "SMTP_FROM_EMAIL": SMTP_FROM_EMAIL,
     }
+    missing = [name for name, value in required.items() if not value]
+    if missing:
+        raise RuntimeError("Missing SMTP configuration: " + ", ".join(missing))
 
-    if (
-        configured_user.lower() in placeholder_values
-        or configured_password.lower() in placeholder_values
-    ):
-        raise RuntimeError("GMAIL_USER and GMAIL_APP_PASSWORD must be configured to send OTP emails.")
+    if SMTP_PORT <= 0 or SMTP_PORT > 65535:
+        raise RuntimeError("SMTP_PORT must be a valid TCP port.")
 
     msg = EmailMessage()
     msg["Subject"] = "Your Chrip verification code"
-    msg["From"] = configured_user
+    msg["From"] = formataddr((SMTP_FROM_NAME, SMTP_FROM_EMAIL))
     msg["To"] = to_email
     msg.set_content(
         f"Your Chrip verification code is: {otp}\n\n"
         "This OTP is valid for 5 minutes. Do not share it with anyone."
     )
+    msg.add_alternative(
+        f"""\
+        <html>
+          <body>
+            <p>Your Chrip verification code is:</p>
+            <p style="font-size:24px;font-weight:bold;letter-spacing:4px">{otp}</p>
+            <p>This OTP is valid for 5 minutes. Do not share it with anyone.</p>
+          </body>
+        </html>
+        """,
+        subtype="html",
+    )
 
-    try:
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
-            smtp.login(configured_user, configured_password)
-            smtp.send_message(msg)
-        return
-    except smtplib.SMTPAuthenticationError as exc:
-        raise RuntimeError("Gmail rejected the configured email or App Password.") from exc
-    except (OSError, TimeoutError) as port_465_error:
-        logging.warning("Gmail SMTP port 465 is unavailable: %s", port_465_error)
-
-    try:
-        with smtplib.SMTP("smtp.gmail.com", 587, timeout=15) as smtp:
-            smtp.starttls()
-            smtp.login(configured_user, configured_password)
-            smtp.send_message(msg)
-    except smtplib.SMTPAuthenticationError as exc:
-        raise RuntimeError("Gmail rejected the configured email or App Password.") from exc
-    except (OSError, TimeoutError) as exc:
-        raise RuntimeError(
-            "The hosting network is blocking outbound Gmail SMTP. "
-            "Use an email API or hosting plan that permits SMTP/HTTPS email delivery."
-        ) from exc
-    except smtplib.SMTPException as exc:
-        raise RuntimeError("Gmail SMTP rejected the OTP email request.") from exc
+    context = ssl.create_default_context()
+    with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=20) as smtp:
+        smtp.ehlo()
+        smtp.starttls(context=context)
+        smtp.ehlo()
+        smtp.login(SMTP_LOGIN, SMTP_PASSWORD)
+        smtp.send_message(msg)
 
 
 def load_persisted_data() -> None:
@@ -543,13 +542,11 @@ def request_otp(req: OTPRequest):
     }
     try:
         send_email_otp(email, otp)
-    except RuntimeError as exc:
-        otp_store.pop(email, None)
-        raise HTTPException(status_code=503, detail=str(exc))
     except Exception as exc:
+        # Never log email addresses, OTP values, SMTP credentials, or server responses.
+        print(f"[EMAIL] OTP delivery failed: {type(exc).__name__}")
         otp_store.pop(email, None)
-        logging.exception("Unable to send OTP email")
-        raise HTTPException(status_code=502, detail="Unable to send OTP email. Check Gmail settings and network.")
+        raise HTTPException(status_code=502, detail="Unable to send OTP email. Check email service configuration.")
     return {"message": "OTP sent successfully."}
 
 
