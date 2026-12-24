@@ -26,6 +26,8 @@ Open `http://127.0.0.1:8000/` when the backend is running. The backend also serv
 
 Deploy the project on a platform that supports FastAPI, such as Render or Railway.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/nitin12s/Chrip)
+
 Repository: https://github.com/nitin12s/Chrip
 
 Render service name in this project: `chrip`
