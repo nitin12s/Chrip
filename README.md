@@ -26,8 +26,6 @@ Open `http://127.0.0.1:8000/` when the backend is running. The backend also serv
 
 Deploy the project on a platform that supports FastAPI, such as Render or Railway.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/nitin12s/Chrip)
-
 Repository: https://github.com/nitin12s/Chrip
 
 Render service name in this project: `chrip`
@@ -58,7 +56,7 @@ Users can register and log in directly with email and password. Account details,
 and chat history are stored in the local SQLite database `backend/data/chrip.db`. Password changes are
 available from the Profile menu.
 
-The repository includes `render.yaml` for a one-click Render Web Service deployment.
+The repository includes a root `render.yaml` for a one-click Render Web Service deployment.
 
 ## Android APK
 
