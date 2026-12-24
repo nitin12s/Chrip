@@ -1,0 +1,20 @@
+{
+  "packageId": "com.chrip.messenger",
+  "host": "chrip.onrender.com",
+  "name": "Chrip",
+  "launcherName": "Chrip",
+  "themeColor": "#00A884",
+  "navigationColor": "#0B141A",
+  "backgroundColor": "#0B141A",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://chrip.onrender.com/icon.svg",
+  "maskableIconUrl": "https://chrip.onrender.com/icon.svg",
+  "webManifestUrl": "https://chrip.onrender.com/manifest.json",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "signingKey": {
+    "path": "./chrip-upload-keystore.jks",
+    "alias": "chrip"
+  }
+}
