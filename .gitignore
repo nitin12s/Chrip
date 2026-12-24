@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/data/
+backend/backups/
+*.log

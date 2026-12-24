@@ -1,0 +1,29 @@
+{
+  "name": "messenger",
+  "version": "1.0.0",
+  "description": "Chrip is a responsive web messenger built with FastAPI and a progressive web app interface.",
+  "main": "index.js",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "detect-libc": "^2.1.2",
+    "semver": "^7.8.6",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -i ./frontend/assets/css/input.css -o ./frontend/assets/css/styles.css --minify",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nitin12s/Chrip.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/nitin12s/Chrip/issues"
+  },
+  "homepage": "https://github.com/nitin12s/Chrip#readme"
+}

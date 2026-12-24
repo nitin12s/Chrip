@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="application-name" content="Chrip" />
+  <meta name="description" content="Chrip is a secure, fast, and modern messaging app." />
+  <meta name="theme-color" content="#00a884" />
+  <title>Chrip</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#111b21" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <link rel="icon" href="/assets/icons/icon.svg" type="image/svg+xml" />
+  <style>
+    :root { color-scheme: dark; --wa-green: #00a884; --wa-panel: #111b21; --wa-header: #202c33; --wa-out: #005c4b; --wa-in: #202c33; }
+    * { box-sizing: border-box; }
+    body { background: #0b141a; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #374248; border-radius: 999px; }
+    .soft-card { background: #111b21; border-color: #2a3942; }
+    .wa-ring { border: 2px solid #00a884; }
+    .wa-auth-bg {
+      background:
+        linear-gradient(180deg, #00a884 0, #00a884 18%, #0b141a 18%, #0b141a 100%);
+    }
+    .message-bubble { max-width: min(72%, 620px); }
+    .message-row:hover .message-actions { opacity: 1; }
+    .message-actions { opacity: 0; transition: opacity .16s ease; }
+    .chat-bg {
+      background-color: #0b141a;
+      background-image:
+        linear-gradient(rgba(11,20,26,.94), rgba(11,20,26,.94)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.035' stroke-width='1'%3E%3Cpath d='M32 8l8 8-8 8-8-8zM8 32l8-8 8 8-8 8zM56 32l-8-8-8 8 8 8zM32 56l-8-8 8-8 8 8z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .wa-icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .chat-row { border-bottom: 1px solid rgba(42,57,66,.55); }
+    .chat-row:hover { background: #202c33; }
+    .chat-row.active-chat { background: #2a3942; }
+    .auth-whatsapp {
+      background:
+        linear-gradient(180deg, #00a884 0, #00a884 21%, #dfe3e2 21%, #dfe3e2 100%);
+    }
+    .dark .auth-whatsapp { background: linear-gradient(180deg, #00a884 0, #00a884 21%, #111b21 21%, #111b21 100%); }
+    @media (max-width: 767px) {
+      #chatApp.mobile-chat #sidebar { display: none; }
+      #chatApp.mobile-chat #chatPane { display: flex; }
+      #chatApp:not(.mobile-chat) #sidebar { display: flex; }
+      #chatApp:not(.mobile-chat) #chatPane { display: none; }
+      .message-bubble { max-width: 86%; }
+    }
+  </style>
+</head>
+<body class="text-slate-100 h-[100dvh] overflow-hidden">
+  <div id="authApp" class="dark auth-whatsapp h-full flex items-center justify-center p-4 sm:p-6">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-blue-600/10 blur-3xl"></div>
+      <div class="absolute -bottom-32 -right-20 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl"></div>
+    </div>
+
+    <section id="loginPage" class="soft-card relative w-full max-w-md rounded-3xl border border-slate-700/80 shadow-2xl p-6 sm:p-8">
+      <div class="mb-7">
+        <div class="w-14 h-14 rounded-full bg-[#00a884] flex items-center justify-center text-2xl font-bold shadow-lg shadow-black/20">C</div>
+        <h1 class="mt-5 text-3xl font-bold tracking-tight">Welcome to Chrip</h1>
+        <p class="mt-1 text-sm text-slate-400">Sign in to continue to your conversations</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4" novalidate>
+        <div>
+          <label class="block text-sm text-slate-300 mb-1.5">Email</label>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com"
+            class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+        </div>
+        <div>
+          <label class="block text-sm text-slate-300 mb-1.5">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password"
+            class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+        </div>
+        <div class="min-h-5 flex items-center justify-between">
+          <p id="loginError" class="text-xs text-red-400"></p>
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-[#00a884] py-3 font-semibold text-[#071817] hover:bg-[#06b991] active:scale-[.99] transition">Login</button>
+        <button type="button" onclick="openVerificationPage('reset')" class="w-full text-sm text-[#06b991] hover:underline">Forgot password?</button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-slate-400">
+        New to Chrip?
+        <button type="button" onclick="showSignup()" class="ml-1 font-semibold text-[#00a884] hover:text-[#06b991]">Create a new account</button>
+      </p>
+    </section>
+
+    <section id="signupPage" class="soft-card hidden relative w-full max-w-md rounded-3xl border border-slate-700/80 shadow-2xl p-6 sm:p-8">
+      <div class="mb-6">
+        <h1 class="text-3xl font-bold tracking-tight">Create account</h1>
+        <p class="mt-1 text-sm text-slate-400">Create your Chrip account</p>
+      </div>
+      <form id="signupForm" class="space-y-3" novalidate>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Full name</label>
+          <input id="signupName" placeholder="Your full name" autocomplete="name"
+            class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-2.5 outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Username</label>
+          <div class="flex rounded-xl border border-slate-600 bg-slate-950/70 focus-within:border-blue-500">
+            <span class="px-3 py-2.5 text-slate-500">@</span>
+            <input id="signupUsername" placeholder="username" autocomplete="username"
+              class="min-w-0 flex-1 bg-transparent py-2.5 pr-3 outline-none" />
+          </div>
+          <p id="usernameHint" class="mt-1 text-xs text-slate-500">Lowercase letters, numbers and underscores only</p>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Email</label>
+          <input id="signupEmail" type="email" placeholder="you@example.com" autocomplete="email"
+            class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-2.5 outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Password</label>
+            <input id="signupPassword" type="password" autocomplete="new-password" placeholder="Minimum 6 characters"
+              class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-3 py-2.5 outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Confirm</label>
+            <input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Re-enter password"
+              class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-3 py-2.5 outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <p id="passwordHint" class="min-h-4 text-xs text-slate-500"></p>
+        <p id="signupError" class="min-h-5 text-xs text-red-400"></p>
+        <button type="submit" class="w-full rounded-xl bg-[#00a884] py-3 font-semibold text-[#071817] hover:bg-[#06b991] transition">Create account</button>
+      </form>
+      <button type="button" onclick="showLogin()" class="mt-5 w-full text-sm text-slate-400 hover:text-white">← Back to Login</button>
+    </section>
+
+    <section id="otpVerifyPage" class="soft-card hidden relative w-full max-w-md rounded-3xl border border-slate-700/80 shadow-2xl p-6 sm:p-8">
+      <div class="mb-6">
+        <div class="w-14 h-14 rounded-full bg-[#00a884] flex items-center justify-center text-2xl font-bold shadow-lg shadow-black/20">W</div>
+        <h1 id="otpVerifyTitle" class="mt-5 text-3xl font-bold tracking-tight">Verify your email</h1>
+        <p id="otpVerifySubtitle" class="mt-1 text-sm text-slate-400">Enter the 6-digit OTP sent to your email</p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-slate-300 mb-1.5">Email</label>
+          <input id="otpVerifyEmail" type="email" autocomplete="email"
+            class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 outline-none focus:border-blue-500" />
+        </div>
+        <button id="otpVerifySendButton" type="button" onclick="sendVerificationOTP()" class="w-full rounded-xl border border-slate-600 py-3 text-sm font-medium hover:border-slate-500 hover:bg-slate-800/60 transition">
+          Send OTP
+        </button>
+        <div id="otpVerifyCodeRow" class="hidden space-y-3">
+          <div>
+            <label class="block text-sm text-slate-300 mb-1.5">OTP</label>
+            <input id="otpVerifyCode" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"
+              class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 text-center text-lg tracking-[0.5em] outline-none focus:border-green-500" />
+          </div>
+          <div id="resetPasswordFields" class="hidden space-y-3">
+            <input id="resetNewPassword" type="password" autocomplete="new-password" placeholder="New password (minimum 6 characters)"
+              class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 outline-none focus:border-blue-500" />
+            <input id="resetConfirmPassword" type="password" autocomplete="new-password" placeholder="Confirm new password"
+              class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 outline-none focus:border-blue-500" />
+          </div>
+          <button type="button" onclick="verifyEmailOTP()" class="w-full rounded-xl bg-[#00a884] py-3 font-semibold text-[#071817] hover:bg-[#06b991] transition">Verify & continue</button>
+        </div>
+        <p id="otpVerifyError" class="min-h-5 text-xs text-red-400"></p>
+        <button type="button" onclick="closeVerificationPage()" class="w-full text-sm text-slate-400 hover:text-white">← Back</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="chatApp" class="hidden h-full">
+    <div class="mx-auto flex h-full max-w-[1680px] overflow-hidden md:border-x md:border-[#202c33] md:bg-[#111b21] md:shadow-2xl">
+      <aside id="sidebar" class="w-full md:flex md:w-[340px] lg:w-[400px] md:flex-col border-r border-[#202c33] bg-[#111b21]">
+        <header class="border-b border-[#202c33] bg-[#202c33]">
+          <div class="flex h-[60px] items-center gap-1 px-3">
+            <button type="button" onclick="openProfile()" title="Profile" class="mr-1 rounded-full">
+              <div id="profileAvatar" class="wa-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2a3942] text-sm font-bold">U</div>
+            </button>
+            <div class="min-w-0 flex-1 pl-1">
+              <div id="profileName" class="hidden truncate text-sm font-semibold md:block">User</div>
+              <div id="profileUsername" class="hidden truncate text-xs text-slate-400 md:block">@user</div>
+            </div>
+            <button onclick="toggleChatSearch()" title="New chat" class="rounded-full p-2 text-slate-300 hover:bg-[#2a3942]">
+              <svg class="wa-icon" viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 01-8.5 8l-5.5 2 1.5-4A8 8 0 113.5 12"/><path d="M8 12h8M12 8v8"/></svg>
+            </button>
+            <button onclick="logout()" title="Logout" class="rounded-full p-2 text-slate-300 hover:bg-[#2a3942] hover:text-red-300">
+              <svg class="wa-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+            </button>
+          </div>
+          <div class="px-3 pb-2 relative">
+            <svg class="wa-icon absolute left-6 top-1/2 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <input id="chatSearch" oninput="filterSidebar()" placeholder="Search or start new chat"
+              class="w-full rounded-lg bg-[#111b21] py-2.5 pl-10 pr-3 text-sm outline-none placeholder:text-slate-400" />
+          </div>
+        </header>
+        <div id="chatList" class="min-h-0 flex-1 overflow-y-auto"></div>
+      </aside>
+
+      <section id="chatPane" class="min-w-0 flex-1 flex-col bg-[#0b141a]">
+        <header class="flex h-[64px] shrink-0 items-center gap-3 border-b border-[#2a3942] bg-[#202c33] px-3 sm:px-4">
+          <button id="mobileBack" onclick="showSidebar()" class="hidden text-xl text-slate-300">←</button>
+          <div id="chatHeaderAvatar" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2a3942] text-sm font-bold">S</div>
+          <div class="min-w-0 flex-1">
+            <div id="chatHeaderName" class="truncate font-semibold">Saved Messages</div>
+            <div id="chatHeaderStatus" class="truncate text-xs text-slate-400">Your private notes</div>
+          </div>
+          <button onclick="openChatSearch()" title="Search in chat" class="rounded-full p-2 text-slate-300 hover:bg-[#2a3942]">
+            <svg class="wa-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+          </button>
+          <button onclick="exportChat()" title="Export chat" class="rounded-full p-2 text-slate-300 hover:bg-[#2a3942]">
+            <svg class="wa-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+          </button>
+        </header>
+
+        <div id="inChatSearch" class="hidden shrink-0 border-b border-slate-800 bg-slate-900 px-4 py-2">
+          <input id="inChatSearchInput" oninput="searchInChat()" placeholder="Search messages in this chat"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none focus:border-blue-500" />
+          <p id="inChatSearchCount" class="mt-1 text-xs text-slate-500"></p>
+        </div>
+
+        <main id="messagesBox" class="chat-bg min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5"></main>
+
+        <div id="replyPreview" class="hidden border-t border-slate-800 bg-slate-900 px-4 py-2">
+          <div class="flex items-center gap-3 border-l-2 border-blue-500 pl-3">
+            <div class="min-w-0 flex-1">
+              <div id="replyName" class="text-xs font-semibold text-blue-400"></div>
+              <div id="replyText" class="truncate text-xs text-slate-400"></div>
+            </div>
+            <button onclick="clearReply()" class="text-slate-500 hover:text-white">×</button>
+          </div>
+        </div>
+
+        <footer class="shrink-0 border-t border-[#202c33] bg-[#202c33] p-2.5 sm:p-3">
+          <form id="messageForm" onsubmit="sendMessage(event)" class="flex items-end gap-2">
+            <input id="attachmentInput" type="file" class="hidden" onchange="uploadAttachment(this.files[0])" />
+            <button type="button" onclick="document.getElementById('attachmentInput').click()" title="Attach file"
+              class="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-300 hover:bg-[#2a3942]">
+              <svg class="wa-icon" viewBox="0 0 24 24"><path d="M20.5 11.5l-8.1 8.1a5 5 0 01-7.1-7.1l9.2-9.2a3.4 3.4 0 014.8 4.8l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.1-8.1"/></svg>
+            </button>
+            <div class="relative flex-1">
+              <textarea id="messageInput" rows="1" placeholder="Write a message..." oninput="handleTypingInput(); resizeMessageInput()"
+                onkeydown="handleMessageKey(event)"
+                class="max-h-28 min-h-10 w-full resize-none rounded-lg border-0 bg-[#2a3942] px-4 py-2.5 pr-11 text-sm outline-none placeholder:text-slate-400"></textarea>
+              <button type="button" onclick="toggleEmojiPicker()" title="Emoji" class="absolute bottom-1.5 right-2 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:text-white">
+                <svg class="wa-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 3 3 4 3s3-1 4-3M9 9h.01M15 9h.01"/></svg>
+              </button>
+              <div id="emojiPicker" class="hidden absolute bottom-12 right-0 z-20 grid grid-cols-6 gap-1 rounded-xl border border-slate-700 bg-slate-900 p-2 shadow-xl">
+                <button type="button" onclick="addEmoji('😀')" class="rounded p-1.5 hover:bg-slate-700">😀</button>
+                <button type="button" onclick="addEmoji('😂')" class="rounded p-1.5 hover:bg-slate-700">😂</button>
+                <button type="button" onclick="addEmoji('❤️')" class="rounded p-1.5 hover:bg-slate-700">❤️</button>
+                <button type="button" onclick="addEmoji('👍')" class="rounded p-1.5 hover:bg-slate-700">👍</button>
+                <button type="button" onclick="addEmoji('🔥')" class="rounded p-1.5 hover:bg-slate-700">🔥</button>
+                <button type="button" onclick="addEmoji('🎉')" class="rounded p-1.5 hover:bg-slate-700">🎉</button>
+              </div>
+            </div>
+            <button id="sendButton" type="submit" title="Send" class="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-300 hover:text-[#00a884] active:scale-95">
+              <svg class="wa-icon" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+            </button>
+          </form>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <div id="profileModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-4">
+    <section class="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#111b21] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 px-5 py-4">
+        <h2 class="text-lg font-semibold">Profile</h2>
+        <button type="button" onclick="closeProfile()" class="text-xl text-slate-400 hover:text-white" aria-label="Close">×</button>
+      </div>
+      <div class="px-5 py-5">
+        <div class="mb-5 flex items-center gap-3">
+          <div id="profileModalAvatar" class="wa-ring flex h-12 w-12 items-center justify-center rounded-full bg-[#2a3942] font-bold">U</div>
+          <div>
+            <div id="profileModalName" class="font-semibold">User</div>
+            <div id="profileModalUsername" class="text-sm text-slate-400">@user</div>
+            <div id="profileModalEmail" class="text-xs text-slate-500"></div>
+          </div>
+        </div>
+        <form id="changePasswordForm" class="space-y-3" novalidate>
+          <input id="currentPassword" type="password" autocomplete="current-password" placeholder="Current password"
+            class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 outline-none focus:border-blue-500" />
+          <input id="newPassword" type="password" autocomplete="new-password" placeholder="New password (minimum 6 characters)"
+            class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 outline-none focus:border-blue-500" />
+          <input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="Confirm new password"
+            class="w-full rounded-xl border border-slate-600 bg-slate-950/70 px-4 py-3 outline-none focus:border-blue-500" />
+          <p id="changePasswordError" class="min-h-5 text-xs text-red-400"></p>
+          <button type="submit" class="w-full rounded-xl border border-[#00a884] py-3 font-semibold text-[#06b991] hover:bg-[#00a884]/10">Change password</button>
+        </form>
+        <button type="button" onclick="logout()" class="mt-3 w-full rounded-xl bg-red-950/60 py-3 font-semibold text-red-300 hover:bg-red-950">Logout</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-5 z-50 -translate-x-1/2 -translate-y-20 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm shadow-xl transition-all duration-300"></div>
+
+  <script>
+    const API_BASE = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost")
+      ? "http://127.0.0.1:8000"
+      : window.location.origin;
+    const WS_BASE = API_BASE.replace(/^http/, "ws");
+
+    let authToken = null;
+    let currentUser = null;
+    let socket = null;
+    let users = [];
+    let conversations = [];
+    let activeRoom = null;
+    let activeUser = null;
+    let messages = [];
+    let replyTo = null;
+    let editingMessageId = null;
+    let typingTimer = null;
+    let unread = {};
+    let toastTimer = null;
+    let roomPreviews = {};
+    let otpVerificationMode = "login";
+    let pendingSignup = null;
+
+    function showToast(text, tone = "normal") {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.className = `pointer-events-none fixed left-1/2 top-5 z-50 -translate-x-1/2 rounded-xl border px-4 py-3 text-sm shadow-xl transition-all duration-300 ${tone === "error" ? "border-red-700 bg-red-950 text-red-200" : "border-slate-700 bg-slate-800 text-slate-100"}`;
+      toast.style.transform = "translate(-50%, 0)";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.style.transform = "translate(-50%, -80px)"; }, 2600);
+    }
+
+    function showLogin() {
+      document.getElementById("loginPage").classList.remove("hidden");
+      document.getElementById("signupPage").classList.add("hidden");
+      document.getElementById("loginError").textContent = "";
+    }
+
+    function showSignup() {
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("signupPage").classList.remove("hidden");
+      document.getElementById("signupError").textContent = "";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const error = document.getElementById("loginError");
+      error.textContent = "";
+      if (!email.includes("@")) { error.textContent = "Please enter a valid email address."; return; }
+      if (!password) { error.textContent = "Please enter your password."; return; }
+      pendingLoginPassword = password;
+      openVerificationPage("login", email);
+      sendVerificationOTP();
+    });
+
+    async function authenticate(url, body, mode) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Authentication failed.");
+        authToken = true;
+        currentUser = data.user;
+        openChat();
+      } catch (err) {
+        const target = mode === "login" ? "loginError" : "otpLogin";
+        if (mode === "login") document.getElementById(target).textContent = err.message;
+        else showToast(err.message, "error");
+      }
+    }
+
+    document.getElementById("signupUsername").addEventListener("input", (event) => {
+      let value = event.target.value.toLowerCase().replace(/\s/g, "").replace(/[^a-z0-9_]/g, "");
+      event.target.value = value;
+      const hint = document.getElementById("usernameHint");
+      hint.textContent = value.length ? `Available format: @${value}` : "Lowercase letters, numbers and underscores only";
+      hint.className = value.length ? "mt-1 text-xs text-green-400" : "mt-1 text-xs text-slate-500";
+    });
+
+    function updatePasswordHint() {
+      const password = document.getElementById("signupPassword").value;
+      const confirm = document.getElementById("signupConfirm").value;
+      const hint = document.getElementById("passwordHint");
+      if (!confirm) {
+        hint.textContent = password.length ? `${password.length}/6 minimum characters` : "";
+        hint.className = "min-h-4 text-xs text-slate-500";
+      } else if (password === confirm) {
+        hint.textContent = "Passwords match";
+        hint.className = "min-h-4 text-xs text-green-400";
+      } else {
+        hint.textContent = "Passwords do not match";
+        hint.className = "min-h-4 text-xs text-red-400";
+      }
+    }
+    document.getElementById("signupPassword").addEventListener("input", updatePasswordHint);
+    document.getElementById("signupConfirm").addEventListener("input", updatePasswordHint);
+
+    document.getElementById("signupForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const error = document.getElementById("signupError");
+      error.textContent = "";
+      const full_name = document.getElementById("signupName").value.trim();
+      const username = document.getElementById("signupUsername").value.trim();
+      const email = document.getElementById("signupEmail").value.trim();
+      const password = document.getElementById("signupPassword").value;
+      const confirm = document.getElementById("signupConfirm").value;
+      if (full_name.length < 2) { error.textContent = "Please enter your full name."; return; }
+      if (!username || !/^[a-z0-9_]+$/.test(username)) { error.textContent = "Please use a valid username."; return; }
+      if (!email.includes("@") || !email.includes(".")) { error.textContent = "Please enter a valid email address."; return; }
+      if (password.length < 6) { error.textContent = "Password must contain at least 6 characters."; return; }
+      if (password !== confirm) { error.textContent = "Passwords do not match."; return; }
+      pendingSignup = {full_name, username, password};
+      openVerificationPage("signup", email);
+      sendVerificationOTP();
+    });
+
+    let pendingLoginPassword = "";
+
+    function openVerificationPage(mode, email = "") {
+      otpVerificationMode = mode;
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("signupPage").classList.add("hidden");
+      document.getElementById("otpVerifyPage").classList.remove("hidden");
+      document.getElementById("otpVerifyEmail").value = email || document.getElementById("loginEmail").value.trim();
+      document.getElementById("otpVerifyCode").value = "";
+      document.getElementById("otpVerifyCodeRow").classList.add("hidden");
+      document.getElementById("resetPasswordFields").classList.toggle("hidden", mode !== "reset");
+      document.getElementById("otpVerifyError").textContent = "";
+      const titles = {signup: "Verify account email", login: "Verify login", reset: "Reset your password"};
+      const subtitles = {signup: "Verify your email before creating your account", login: "Enter the 6-digit OTP sent to your email", reset: "Verify your email to choose a new password"};
+      document.getElementById("otpVerifyTitle").textContent = titles[mode];
+      document.getElementById("otpVerifySubtitle").textContent = subtitles[mode];
+      document.getElementById("otpVerifySendButton").textContent = "Send OTP";
+      if (location.hash !== "#verify-otp") history.pushState({otp: true}, "", "#verify-otp");
+      document.getElementById("otpVerifyEmail").focus();
+    }
+
+    function closeVerificationPage() {
+      document.getElementById("otpVerifyPage").classList.add("hidden");
+      document.getElementById("otpVerifyCodeRow").classList.add("hidden");
+      if (otpVerificationMode === "signup") showSignup();
+      else showLogin();
+      if (location.hash === "#verify-otp") history.pushState({}, "", location.pathname);
+    }
+
+    async function sendVerificationOTP() {
+      const email = document.getElementById("otpVerifyEmail").value.trim();
+      const error = document.getElementById("otpVerifyError");
+      const sendButton = document.getElementById("otpVerifySendButton");
+      error.textContent = "";
+      if (!email.includes("@") || !email.includes(".")) {
+        error.textContent = "Please enter a valid email address.";
+        return;
+      }
+      const body = {email, purpose: otpVerificationMode};
+      if (otpVerificationMode === "signup") body.signup = pendingSignup;
+      if (otpVerificationMode === "login") body.password = pendingLoginPassword;
+      try {
+        sendButton.disabled = true;
+        const res = await fetch(`${API_BASE}/auth/request-otp`, {
+          method: "POST", credentials: "same-origin",
+          headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "The OTP could not be sent.");
+        document.getElementById("otpVerifyCodeRow").classList.remove("hidden");
+        document.getElementById("otpVerifyCode").focus();
+        showToast("OTP successfully sent to your email.");
+      } catch (err) {
+        if (otpVerificationMode === "reset" && err.message === "No account exists for this email.") {
+          const resetEmail = document.getElementById("otpVerifyEmail").value.trim();
+          document.getElementById("otpVerifyPage").classList.add("hidden");
+          showSignup();
+          document.getElementById("signupEmail").value = resetEmail;
+          document.getElementById("signupError").textContent = "No account exists for this email. Create a new account below.";
+          if (location.hash === "#verify-otp") history.replaceState({}, "", location.pathname);
+          document.getElementById("signupName").focus();
+          return;
+        }
+        error.textContent = err.message;
+      } finally {
+        sendButton.disabled = false;
+        sendButton.textContent = "Resend OTP";
+      }
+    }
+
+    async function verifyEmailOTP() {
+      const email = document.getElementById("otpVerifyEmail").value.trim();
+      const otp = document.getElementById("otpVerifyCode").value.trim();
+      const error = document.getElementById("otpVerifyError");
+      error.textContent = "";
+      if (!/^\\d{6}$/.test(otp)) { error.textContent = "Please enter a 6-digit OTP."; return; }
+      const body = {email, otp, purpose: otpVerificationMode};
+      if (otpVerificationMode === "reset") {
+        const password = document.getElementById("resetNewPassword").value;
+        const confirm = document.getElementById("resetConfirmPassword").value;
+        if (password.length < 6) { error.textContent = "New password must contain at least 6 characters."; return; }
+        if (password !== confirm) { error.textContent = "Passwords do not match."; return; }
+        body.new_password = password;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/auth/verify-otp`, {
+          method: "POST", credentials: "same-origin",
+          headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "OTP verification failed.");
+        if (otpVerificationMode === "reset") {
+          showToast("Password reset successfully. Please login.");
+          history.replaceState({}, "", location.pathname);
+          document.getElementById("otpVerifyPage").classList.add("hidden");
+          showLogin();
+          document.getElementById("loginEmail").value = email;
+          document.getElementById("loginPassword").value = "";
+          return;
+        }
+        authToken = true;
+        currentUser = data.user;
+        pendingSignup = null;
+        pendingLoginPassword = "";
+        history.replaceState({}, "", location.pathname);
+        openChat();
+      } catch (err) {
+        error.textContent = err.message;
+      }
+    }
+
+    async function openChat() {
+      document.getElementById("authApp").classList.add("hidden");
+      document.getElementById("chatApp").classList.remove("hidden");
+      document.getElementById("profileName").textContent = currentUser.full_name;
+      document.getElementById("profileUsername").textContent = `@${currentUser.username}`;
+      document.getElementById("profileAvatar").textContent = initials(currentUser.full_name);
+      await loadConversations();
+      selectSaved();
+      connectSocket();
+    }
+
+    async function loadConversations() {
+      try {
+        const res = await fetch(`${API_BASE}/conversations`, {credentials: "same-origin"});
+        const data = await res.json();
+        conversations = data.conversations || [];
+        renderSidebar();
+      } catch (err) {
+        conversations = [];
+        renderSidebar();
+      }
+    }
+
+    function initials(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join("") || "U";
+    }
+
+    function directRoom(otherUsername) {
+      const names = [currentUser.username.toLowerCase(), otherUsername.toLowerCase()].sort();
+      return `direct:${names[0]}:${names[1]}`;
+    }
+
+    function selectSaved() {
+      activeRoom = `saved:${currentUser.username.toLowerCase()}`;
+      activeUser = null;
+      document.getElementById("chatHeaderName").textContent = "Saved Messages";
+      document.getElementById("chatHeaderAvatar").textContent = "S";
+      document.getElementById("chatHeaderStatus").textContent = "Your private notes";
+      unread[activeRoom] = 0;
+      loadMessages();
+      enterChatMobile();
+    }
+
+    function selectDirect(user) {
+      activeUser = user;
+      activeRoom = directRoom(user.username);
+      document.getElementById("chatHeaderName").textContent = user.full_name;
+      document.getElementById("chatHeaderAvatar").textContent = initials(user.full_name);
+      document.getElementById("chatHeaderStatus").textContent = "Tap to send a message";
+      unread[activeRoom] = 0;
+      loadMessages();
+      enterChatMobile();
+      renderSidebar();
+    }
+
+    function enterChatMobile() {
+      if (window.innerWidth < 768) {
+        document.getElementById("chatApp").classList.add("mobile-chat");
+        document.getElementById("mobileBack").classList.remove("hidden");
+      }
+    }
+
+    function showSidebar() {
+      document.getElementById("chatApp").classList.remove("mobile-chat");
+    }
+
+    function toggleChatSearch() {
+      const input = document.getElementById("chatSearch");
+      input.focus();
+      input.select();
+    }
+
+    async function loadMessages() {
+      clearReply();
+      if (!activeRoom) return;
+      try {
+        const res = await fetch(`${API_BASE}/messages?room=${encodeURIComponent(activeRoom)}`, {credentials: "same-origin"});
+        const data = await res.json();
+        messages = data.messages || [];
+        const last = messages[messages.length - 1];
+        roomPreviews[activeRoom] = last ? {
+          text: last.deleted ? "This message was deleted" : (last.text || last.attachment?.name || ""),
+          time: last.time_label || ""
+        } : {text: "Start a conversation", time: ""};
+        renderMessages();
+        renderSidebar();
+        if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({action: "read", room: activeRoom}));
+      } catch (err) {
+        showToast("Unable to load messages.", "error");
+      }
+    }
+
+    function renderSidebar() {
+      const query = document.getElementById("chatSearch").value.trim().toLowerCase().replace(/^@/, "");
+      const list = document.getElementById("chatList");
+      list.innerHTML = "";
+
+      if (!query) {
+        list.appendChild(sidebarItem({
+          name: "Saved Messages",
+          username: "saved",
+          avatar: "S",
+          preview: "Your private notes",
+          time: "",
+          room: `saved:${currentUser.username.toLowerCase()}`,
+          action: "selectSaved"
+        }));
+
+        conversations.forEach(conversation => {
+          const user = conversation.user;
+          const room = conversation.room;
+          list.appendChild(sidebarItem({
+            name: user.full_name,
+            username: user.username,
+            avatar: initials(user.full_name),
+            preview: conversation.last_message || "Start a conversation",
+            time: conversation.timestamp || "",
+            unread: unread[room] || 0,
+            room,
+            user,
+            action: "selectUser"
+          }));
+        });
+        return;
+      }
+
+      users
+        .filter(user => user.username.toLowerCase().includes(query) || user.full_name.toLowerCase().includes(query))
+        .forEach(user => {
+          const room = directRoom(user.username);
+          list.appendChild(sidebarItem({
+            name: user.full_name,
+            username: user.username,
+            avatar: initials(user.full_name),
+            preview: "Start a conversation",
+            time: "",
+            unread: unread[room] || 0,
+            room,
+            user,
+            action: "selectUser"
+          }));
+        });
+    }
+
+    function sidebarItem(item) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "chat-row w-full flex items-center gap-3 px-3 py-2.5 text-left transition";
+      if (item.room === activeRoom) row.classList.add("active-chat");
+      row.innerHTML = `
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${item.username === "saved" ? "bg-[#00a884]" : "bg-[#2a3942]"} text-sm font-bold">${escapeHTML(item.avatar)}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate font-semibold">${escapeHTML(item.name)}</span>
+            ${item.time ? `<span class="shrink-0 text-[10px] text-slate-500">${escapeHTML(item.time)}</span>` : ""}
+          </div>
+          <div class="mt-0.5 flex items-center justify-between gap-2">
+            <span class="truncate text-xs text-slate-400">${escapeHTML(item.preview)}</span>
+            ${item.unread ? `<span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#00a884] px-1 text-[10px] font-bold text-[#071817]">${item.unread}</span>` : ""}
+          </div>
+        </div>`;
+      row.onclick = () => {
+        if (item.action === "selectSaved") selectSaved();
+        else if (item.user) selectDirect(item.user);
+      };
+      return row;
+    }
+
+    async function refreshPreviews() {
+      await loadConversations();
+    }
+
+    async function filterSidebar() {
+      const query = document.getElementById("chatSearch").value.trim();
+      if (query) {
+        try {
+          const res = await fetch(`${API_BASE}/users`, {credentials: "same-origin"});
+          const data = await res.json();
+          users = data.users || [];
+        } catch (err) {
+          users = [];
+        }
+      }
+      renderSidebar();
+    }
+
+    function connectSocket() {
+      if (socket) socket.close();
+      socket = new WebSocket(`${WS_BASE}/ws`);
+      socket.onmessage = (event) => {
+        const packet = JSON.parse(event.data);
+        if (packet.action === "typing") {
+          if (packet.room === activeRoom) {
+            document.getElementById("chatHeaderStatus").textContent = packet.typing ? "typing..." : "Online";
+            if (!packet.typing && activeUser) document.getElementById("chatHeaderStatus").textContent = "Online";
+          }
+          return;
+        }
+        if (packet.action === "message") {
+          if (packet.room === activeRoom) {
+            if (!messages.some(message => message.id === packet.message.id)) messages.push(packet.message);
+            renderMessages();
+            if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({action: "read", room: activeRoom}));
+          } else {
+            unread[packet.room] = (unread[packet.room] || 0) + 1;
+            renderSidebar();
+          }
+          refreshPreviews();
+        }
+        if (packet.action === "message_ack") {
+          const message = messages.find(item => item.id === packet.message_id);
+          if (message) { message.status = packet.status; renderMessages(); }
+        }
+        if (packet.action === "edit") {
+          if (packet.room === activeRoom) {
+            const index = messages.findIndex(item => item.id === packet.message.id);
+            if (index >= 0) messages[index] = packet.message;
+            renderMessages();
+          }
+        }
+        if (packet.action === "delete") {
+          if (packet.room === activeRoom) {
+            const message = messages.find(item => item.id === packet.message_id);
+            if (message) { message.deleted = true; message.text = ""; renderMessages(); }
+          }
+        }
+        if (packet.action === "react") {
+          if (packet.room === activeRoom) {
+            const message = messages.find(item => item.id === packet.message_id);
+            if (message) { message.reactions = packet.reactions; renderMessages(); }
+          }
+        }
+        if (packet.action === "read_sync" && packet.room === activeRoom) {
+          messages.forEach(message => {
+            if (message.sender === currentUser.username) message.status = "seen";
+          });
+          renderMessages();
+        }
+      };
+      socket.onclose = () => setTimeout(() => {
+        if (authToken) connectSocket();
+      }, 3000);
+    }
+
+    function escapeHTML(text) {
+      const div = document.createElement("div");
+      div.textContent = String(text == null ? "" : text);
+      return div.innerHTML;
+    }
+
+    function renderMessages(searchTerm = "") {
+      const box = document.getElementById("messagesBox");
+      box.innerHTML = "";
+      messages.forEach(message => {
+        if (searchTerm && !`${message.text || ""} ${message.sender || ""}`.toLowerCase().includes(searchTerm.toLowerCase())) return;
+        box.appendChild(renderMessage(message));
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderMessage(message) {
+      const mine = message.sender === currentUser.username;
+      const row = document.createElement("div");
+      row.className = `message-row flex ${mine ? "justify-end" : "justify-start"} mb-2`;
+
+      const bubble = document.createElement("div");
+      bubble.className = `message-bubble group relative rounded-lg px-3 py-2 shadow-sm ${mine ? "rounded-tr-none bg-[#005c4b] text-[#e9edef]" : "rounded-tl-none bg-[#202c33] text-[#e9edef]"}`;
+
+      let replyHTML = "";
+      if (message.reply_to) {
+        const parent = messages.find(item => item.id === message.reply_to.id);
+        replyHTML = `<div class="mb-2 border-l-2 ${mine ? "border-blue-200" : "border-blue-500"} pl-2 text-xs opacity-75">
+          <div class="font-semibold">@${escapeHTML(message.reply_to.sender)}</div>
+          <div class="truncate max-w-[260px]">${escapeHTML(parent ? parent.text : message.reply_to.text)}</div>
+        </div>`;
+      }
+
+      let body = "";
+      if (message.deleted) {
+        body = `<div class="italic opacity-70">This message was deleted</div>`;
+      } else {
+        if (message.attachment) {
+          if (String(message.attachment.content_type).startsWith("image/")) {
+            body += `<a href="${escapeHTML(API_BASE + message.attachment.url)}" target="_blank" class="block mb-2">
+              <img src="${escapeHTML(API_BASE + message.attachment.url)}" alt="${escapeHTML(message.attachment.name)}" class="max-h-72 max-w-full rounded-lg object-cover" />
+            </a>`;
+          }
+          body += `<a href="${escapeHTML(API_BASE + message.attachment.url)}" target="_blank" download class="${message.text ? "mt-1 " : ""}block text-xs underline decoration-white/40">
+            ⤓ ${escapeHTML(message.attachment.name)}
+          </a>`;
+        }
+        if (message.text) body += `<div class="whitespace-pre-wrap break-words text-sm">${escapeHTML(message.text)}</div>`;
+      }
+
+      const reactions = Object.entries(message.reactions || {}).filter(([, users]) => users && users.length).map(([emoji, users]) =>
+        `<button onclick="reactToMessage('${message.id}','${emoji}')" class="rounded-full border border-slate-600/60 bg-slate-950/70 px-2 py-0.5 text-xs">${emoji} ${users.length}</button>`
+      ).join("");
+
+      bubble.innerHTML = `
+        ${!mine && activeRoom.startsWith("direct:") ? `<div class="mb-0.5 text-[10px] font-semibold text-blue-300">@${escapeHTML(message.sender)}</div>` : ""}
+        ${replyHTML}
+        ${body}
+        ${reactions ? `<div class="mt-1 flex gap-1">${reactions}</div>` : ""}
+        <div class="mt-1 flex items-center justify-end gap-1 text-[9px] opacity-65">
+          ${message.edited ? "<span>edited</span>" : ""}
+          <span>${escapeHTML(message.time_label || "")}</span>
+          ${mine ? `<span class="${message.status === "seen" ? "text-sky-300" : ""}">${tickText(message.status)}</span>` : ""}
+        </div>`;
+
+      const actions = document.createElement("div");
+      actions.className = `message-actions absolute top-1/2 -translate-y-1/2 ${mine ? "right-full mr-1" : "left-full ml-1"} flex gap-0.5 rounded-lg border border-slate-700 bg-slate-900 p-1 shadow-lg`;
+      actions.innerHTML = `
+        <button title="Reply" class="rounded px-1.5 py-1 text-xs hover:bg-slate-700">↩</button>
+        <button title="React" class="rounded px-1.5 py-1 text-xs hover:bg-slate-700">☺</button>
+        ${mine && !message.deleted ? `<button title="Edit" class="rounded px-1.5 py-1 text-xs hover:bg-slate-700">✎</button><button title="Delete" class="rounded px-1.5 py-1 text-xs hover:bg-red-900">⌫</button>` : ""}`;
+      const buttons = actions.querySelectorAll("button");
+      buttons[0].onclick = () => setReply(message);
+      buttons[1].onclick = () => reactToMessage(message.id, "👍");
+      if (mine && !message.deleted) {
+        buttons[2].onclick = () => startEdit(message);
+        buttons[3].onclick = () => deleteMessage(message.id);
+      }
+
+      bubble.appendChild(actions);
+      row.appendChild(bubble);
+      return row;
+    }
+
+    function tickText(status) {
+      if (status === "seen") return "✓✓";
+      if (status === "delivered") return "✓✓";
+      return "✓";
+    }
+
+    function setReply(message) {
+      replyTo = {id: message.id, sender: message.sender, text: message.deleted ? "This message was deleted" : (message.text || message.attachment?.name || "")};
+      document.getElementById("replyPreview").classList.remove("hidden");
+      document.getElementById("replyName").textContent = `@${message.sender}`;
+      document.getElementById("replyText").textContent = replyTo.text;
+      document.getElementById("messageInput").focus();
+    }
+
+    function clearReply() {
+      replyTo = null;
+      document.getElementById("replyPreview").classList.add("hidden");
+    }
+
+    function startEdit(message) {
+      editingMessageId = message.id;
+      const input = document.getElementById("messageInput");
+      input.value = message.text;
+      input.placeholder = "Editing message...";
+      document.getElementById("sendButton").innerHTML = '<span class="text-xl text-[#00a884]">✓</span>';
+      input.focus();
+    }
+
+    function cancelEdit() {
+      editingMessageId = null;
+      document.getElementById("messageInput").value = "";
+      document.getElementById("messageInput").placeholder = "Write a message...";
+      document.getElementById("sendButton").innerHTML = '<svg class="wa-icon" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>';
+    }
+
+    function deleteMessage(messageId) {
+      if (!confirm("Delete this message for everyone?")) return;
+      socket.send(JSON.stringify({action: "delete", room: activeRoom, message_id: messageId}));
+    }
+
+    function reactToMessage(messageId, emoji) {
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({action: "react", room: activeRoom, message_id: messageId, emoji}));
+      }
+    }
+
+    function sendMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById("messageInput");
+      const text = input.value.trim();
+      if (editingMessageId) {
+        if (!text) return;
+        socket.send(JSON.stringify({action: "edit", room: activeRoom, message_id: editingMessageId, text}));
+        cancelEdit();
+        return;
+      }
+      if (!text || !socket || socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify({action: "send", room: activeRoom, text, reply_to: replyTo}));
+      input.value = "";
+      clearReply();
+      resizeMessageInput();
+      socket.send(JSON.stringify({action: "typing", room: activeRoom, recipient: activeUser?.username?.toLowerCase(), typing: false}));
+    }
+
+    function handleMessageKey(event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage(event);
+      }
+    }
+
+    function handleTypingInput() {
+      if (!socket || socket.readyState !== WebSocket.OPEN) return;
+      if (activeUser) socket.send(JSON.stringify({action: "typing", room: activeRoom, recipient: activeUser.username.toLowerCase(), typing: true}));
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        if (activeUser) socket.send(JSON.stringify({action: "typing", room: activeRoom, recipient: activeUser.username.toLowerCase(), typing: false}));
+      }, 1200);
+    }
+
+    function resizeMessageInput() {
+      const input = document.getElementById("messageInput");
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
+    }
+
+    function toggleEmojiPicker() {
+      document.getElementById("emojiPicker").classList.toggle("hidden");
+    }
+
+    function addEmoji(emoji) {
+      const input = document.getElementById("messageInput");
+      input.value += emoji;
+      input.focus();
+      document.getElementById("emojiPicker").classList.add("hidden");
+    }
+
+    function openChatSearch() {
+      const panel = document.getElementById("inChatSearch");
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        document.getElementById("inChatSearchInput").focus();
+      } else {
+        document.getElementById("inChatSearchInput").value = "";
+        renderMessages();
+      }
+    }
+
+    function searchInChat() {
+      const term = document.getElementById("inChatSearchInput").value.trim();
+      renderMessages(term);
+      const count = term ? messages.filter(message => (message.text || "").toLowerCase().includes(term.toLowerCase())).length : messages.length;
+      document.getElementById("inChatSearchCount").textContent = term ? `${count} result${count === 1 ? "" : "s"}` : "";
+    }
+
+    function exportChat() {
+      const title = activeUser ? `Chat with @${activeUser.username}` : "Saved Messages";
+      const lines = [title, ""];
+      messages.forEach(message => {
+        const status = message.deleted ? "This message was deleted" : (message.text || (message.attachment ? message.attachment.name : ""));
+        lines.push(`[${message.time_label || ""}] @${message.sender}: ${status}`);
+        if (message.attachment) lines.push(`Attachment: ${API_BASE}${message.attachment.url}`);
+      });
+      const blob = new Blob([lines.join("\n")], {type: "text/plain;charset=utf-8"});
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${activeRoom.replace(/[^a-z0-9]+/gi, "_")}.txt`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    async function uploadAttachment(file) {
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        showToast("File 10 MB se chhoti honi chahiye.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = String(reader.result).split(",")[1] || "";
+        try {
+          const res = await fetch(`${API_BASE}/upload`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({filename: file.name, content_type: file.type, data_base64: base64, room: activeRoom})
+          });
+          const attachment = await res.json();
+          if (!res.ok) throw new Error(attachment.detail || "Upload failed.");
+          socket.send(JSON.stringify({action: "send", room: activeRoom, text: document.getElementById("messageInput").value.trim(), attachment, reply_to: replyTo}));
+          document.getElementById("messageInput").value = "";
+          clearReply();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function logout() {
+      try {
+        await fetch(`${API_BASE}/auth/logout`, {method: "POST", credentials: "same-origin"});
+      } catch (_) {}
+      authToken = null;
+      currentUser = null;
+      if (socket) socket.close();
+      document.getElementById("chatApp").classList.add("hidden");
+      document.getElementById("chatApp").classList.remove("mobile-chat");
+      document.getElementById("authApp").classList.remove("hidden");
+      showLogin();
+    }
+
+    function openProfile() {
+      if (!currentUser) return;
+      document.getElementById("profileModal").classList.remove("hidden");
+      document.getElementById("profileModal").classList.add("flex");
+      document.getElementById("profileModalAvatar").textContent = initials(currentUser.full_name);
+      document.getElementById("profileModalName").textContent = currentUser.full_name;
+      document.getElementById("profileModalUsername").textContent = `@${currentUser.username}`;
+      document.getElementById("profileModalEmail").textContent = currentUser.email;
+      document.getElementById("changePasswordError").textContent = "";
+    }
+
+    function closeProfile() {
+      document.getElementById("profileModal").classList.add("hidden");
+      document.getElementById("profileModal").classList.remove("flex");
+      document.getElementById("changePasswordForm").reset();
+      document.getElementById("changePasswordError").textContent = "";
+    }
+
+    document.getElementById("changePasswordForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const error = document.getElementById("changePasswordError");
+      const currentPassword = document.getElementById("currentPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmNewPassword").value;
+      error.textContent = "";
+      if (!currentPassword) { error.textContent = "Please enter your current password."; return; }
+      if (newPassword.length < 6) { error.textContent = "New password must contain at least 6 characters."; return; }
+      if (newPassword !== confirmPassword) { error.textContent = "New passwords do not match."; return; }
+      try {
+        const res = await fetch(`${API_BASE}/auth/change-password`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({current_password: currentPassword, new_password: newPassword})
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Password could not be changed.");
+        closeProfile();
+        showToast(data.message);
+        await logout();
+      } catch (err) {
+        error.textContent = err.message;
+      }
+    });
+
+    async function restoreSession() {
+      try {
+        const res = await fetch(`${API_BASE}/auth/me`, {credentials: "same-origin"});
+        if (!res.ok) return;
+        const data = await res.json();
+        authToken = true;
+        currentUser = data.user;
+        openChat();
+      } catch (_) {}
+    }
+    restoreSession();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
