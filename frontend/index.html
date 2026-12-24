@@ -476,16 +476,6 @@
         document.getElementById("otpVerifyCode").focus();
         showToast("OTP successfully sent to your email.");
       } catch (err) {
-        if (otpVerificationMode === "reset" && err.message === "No account exists for this email.") {
-          const resetEmail = document.getElementById("otpVerifyEmail").value.trim();
-          document.getElementById("otpVerifyPage").classList.add("hidden");
-          showSignup();
-          document.getElementById("signupEmail").value = resetEmail;
-          document.getElementById("signupError").textContent = "No account exists for this email. Create a new account below.";
-          if (location.hash === "#verify-otp") history.replaceState({}, "", location.pathname);
-          document.getElementById("signupName").focus();
-          return;
-        }
         error.textContent = err.message;
       } finally {
         sendButton.disabled = false;
