@@ -263,9 +263,30 @@ def send_email_otp(to_email: str, otp: str) -> None:
         "This OTP is valid for 5 minutes. Do not share it with anyone."
     )
 
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
-        smtp.login(configured_user, configured_password)
-        smtp.send_message(msg)
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
+            smtp.login(configured_user, configured_password)
+            smtp.send_message(msg)
+        return
+    except smtplib.SMTPAuthenticationError as exc:
+        raise RuntimeError("Gmail rejected the configured email or App Password.") from exc
+    except (OSError, TimeoutError) as port_465_error:
+        logging.warning("Gmail SMTP port 465 is unavailable: %s", port_465_error)
+
+    try:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=15) as smtp:
+            smtp.starttls()
+            smtp.login(configured_user, configured_password)
+            smtp.send_message(msg)
+    except smtplib.SMTPAuthenticationError as exc:
+        raise RuntimeError("Gmail rejected the configured email or App Password.") from exc
+    except (OSError, TimeoutError) as exc:
+        raise RuntimeError(
+            "The hosting network is blocking outbound Gmail SMTP. "
+            "Use an email API or hosting plan that permits SMTP/HTTPS email delivery."
+        ) from exc
+    except smtplib.SMTPException as exc:
+        raise RuntimeError("Gmail SMTP rejected the OTP email request.") from exc
 
 
 def load_persisted_data() -> None:
